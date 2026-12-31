@@ -1,0 +1,46 @@
+name: Report a problem or give feedback
+description: Something is broken or confusing, or you want to say how it's working for you.
+title: "Feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: Only the first two questions are required. Anyone can read what you post here, so leave out personal details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - Something isn't working
+        - Something is confusing
+        - General feedback
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like to say?
+      description: For a problem, say what you were doing, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of the addon do you have?
+      description: Open the addon's folder and then its .toc file in Notepad, and look for "Version". Leave this blank if you're not sure.
+      placeholder: "Example: 1.0.1"
+    validations:
+      required: false
+  - type: input
+    id: character
+    attributes:
+      label: What class and level were you playing?
+      placeholder: "Example: level 24 warlock"
+    validations:
+      required: false
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message or screenshot
+      description: Paste any red error text from the game, or drag a screenshot into this box.
+    validations:
+      required: false

@@ -1,0 +1,22 @@
+name: Request a feature
+description: Suggest something new, or a change to how the addon works.
+title: "Request: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the idea! Anyone can read what you post here, so leave out personal details.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the addon to do?
+      placeholder: "Example: let me move the window and remember where I put it."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: What are you doing in game when you wish you had this?
+    validations:
+      required: false
