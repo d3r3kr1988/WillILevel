@@ -1,0 +1,36 @@
+# Publishes a downloadable zip whenever the version in the addon's .toc is new.
+# Older releases are left alone, so they stay available as fallbacks.
+# The repo and the addon's folder must have the same name.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build zip and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADDON: ${{ github.event.repository.name }}
+        run: |
+          version=$(sed -n 's/^## Version:[[:space:]]*//p' "$ADDON/$ADDON.toc" | tr -d '\r')
+          test -n "$version"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            git fetch --quiet --depth 1 origin "refs/tags/v$version:refs/tags/v$version"
+            if ! git diff --quiet "v$version" HEAD -- "$ADDON"; then
+              echo "::error::The addon changed but v$version is already released. Raise the version in $ADDON.toc."
+              exit 1
+            fi
+            echo "v$version is already released"
+            exit 0
+          fi
+          zip -r "$ADDON-$version.zip" "$ADDON"
+          gh release create "v$version" "$ADDON-$version.zip" \
+            --target "$GITHUB_SHA" --title "$ADDON $version" --generate-notes
