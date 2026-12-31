@@ -31,6 +31,12 @@ jobs:
             echo "v$version is already released"
             exit 0
           fi
+          # Release notes are this version's section of CHANGELOG.md ("## 1.2.0" or "## 1.2.0 (date)").
+          tr -d '\r' < CHANGELOG.md | awk -v v="$version" '$1=="##"{on=($2==v);next} on' > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no entry for $version. Add one under the heading: ## $version"
+            exit 1
+          fi
           zip -r "$ADDON-$version.zip" "$ADDON"
           gh release create "v$version" "$ADDON-$version.zip" \
-            --target "$GITHUB_SHA" --title "$ADDON $version" --generate-notes
+            --target "$GITHUB_SHA" --title "$ADDON $version" --notes-file notes.md
